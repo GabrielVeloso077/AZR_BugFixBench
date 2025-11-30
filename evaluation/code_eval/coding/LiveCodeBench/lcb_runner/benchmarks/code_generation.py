@@ -56,7 +56,16 @@ class CodeGenerationProblem:
     def __post_init__(self):
         self.platform = Platform(self.platform)
         self.difficulty = Difficulty(self.difficulty)
-        self.contest_date = datetime.fromisoformat(self.contest_date)
+        # robust parse (contest_date may be None/non-str on some releases)
+        try:
+            if self.contest_date is None:
+                self.contest_date = datetime(1970, 1, 1)
+            elif isinstance(self.contest_date, str):
+                self.contest_date = datetime.fromisoformat(self.contest_date)
+            else:
+                self.contest_date = datetime.fromisoformat(str(self.contest_date))
+        except Exception:
+            self.contest_date = datetime(1970, 1, 1)
 
         self.public_test_cases = json.loads(self.public_test_cases)  # type: ignore
         self.public_test_cases = [Test(**t) for t in self.public_test_cases]
@@ -122,7 +131,7 @@ class CodeGenerationProblem:
 
 
 def load_code_generation_dataset(release_version="release_v1", start_date=None, end_date=None) -> list[CodeGenerationProblem]:
-    dataset = load_dataset("code_generation_lite", split="test", version_tag=release_version, trust_remote_code=True)
+    dataset = load_dataset("livecodebench/code_generation_lite", split="test", version_tag=release_version, trust_remote_code=True)
     dataset = [CodeGenerationProblem(**p) for p in dataset]  # type: ignore
     if start_date is not None:
         p_start_date = datetime.strptime(start_date, "%Y-%m-%d")

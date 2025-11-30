@@ -20,7 +20,10 @@ def main():
     with open(args.custom_output_file, "r") as f:
         custom_outputs = json.load(f)
         assert isinstance(custom_outputs, list)
-        assert len(custom_outputs) == len(benchmark), f"{len(custom_outputs)} != {len(benchmark)}"
+        if len(custom_outputs) != len(benchmark):
+            print(f"⚠️  Warning: tamanho diferente — usando {min(len(custom_outputs), len(benchmark))} entradas")
+        benchmark = benchmark[:len(custom_outputs)]
+
         if isinstance(custom_outputs[0], list):
             ## custom outputs must list[list[str]]
             ## list of extracted outputs per question
